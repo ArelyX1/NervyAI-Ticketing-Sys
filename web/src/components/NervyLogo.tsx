@@ -191,12 +191,10 @@ export default function NervyLogo({
       return;
     }
 
-    // Prefer when boot window is gone; fallback to boot-complete.
+    // Start only after boot window is actually removed (window becomes visible).
     window.addEventListener("nervy:boot-window-removed", start, { once: true });
-    window.addEventListener("nervy:boot-complete", start, { once: true });
     return () => {
       window.removeEventListener("nervy:boot-window-removed", start);
-      window.removeEventListener("nervy:boot-complete", start);
     };
   }, [ready, delayMs]);
 
@@ -205,30 +203,29 @@ export default function NervyLogo({
     if (phase !== "transition") return;
     const video = videoRef.current;
     if (!video) return;
+    let stopped = false;
 
-    const tick = () => {
-      if (video.paused || video.ended) return;
-      const vw = video.videoWidth || 1080;
-      const vh = video.videoHeight || 1080;
-      drawLumaKey(video, vw, vh);
-      // Use requestVideoFrameCallback when available for smooth sync
-      const v = video as HTMLVideoElement & {
-        requestVideoFrameCallback?: (cb: () => void) => number;
-      };
-      if (v.requestVideoFrameCallback) {
-        v.requestVideoFrameCallback(() => {
-          rafRef.current = requestAnimationFrame(tick);
-        });
-      } else {
-        rafRef.current = requestAnimationFrame(tick);
+    const drawFrame = () => {
+      if (stopped) return;
+      if (video.readyState >= 2) {
+        const vw = video.videoWidth || 1080;
+        const vh = video.videoHeight || 1080;
+        drawLumaKey(video, vw, vh);
+      }
+      if (!video.ended && !video.paused) {
+        rafRef.current = requestAnimationFrame(drawFrame);
       }
     };
 
     const onPlay = () => {
       cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAnimationFrame(drawFrame);
     };
     const onEnded = () => {
+      // draw last frame then switch to final static logo
+      if (video.readyState >= 2) {
+        drawLumaKey(video, video.videoWidth || 1080, video.videoHeight || 1080);
+      }
       cancelAnimationFrame(rafRef.current);
       setPhase("full");
     };
@@ -242,9 +239,17 @@ export default function NervyLogo({
     video.addEventListener("error", onError);
 
     // if already playing
-    if (!video.paused) onPlay();
+    if (!video.paused && !video.ended) onPlay();
+    // if it ended before listeners attached
+    if (video.ended) onEnded();
+
+    const safety = window.setTimeout(() => {
+      if (!stopped) setPhase("full");
+    }, 8000);
 
     return () => {
+      stopped = true;
+      window.clearTimeout(safety);
       cancelAnimationFrame(rafRef.current);
       video.removeEventListener("play", onPlay);
       video.removeEventListener("ended", onEnded);
