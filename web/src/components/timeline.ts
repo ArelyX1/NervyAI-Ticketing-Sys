@@ -8,14 +8,17 @@ const TIME_OFFSET =
     ? 0
     : Number(new URLSearchParams(window.location.search).get("t")) || 0;
 
-export function markBootReady(_clockElapsed: number) {
-  // kept for API compatibility; timeline starts at 0 on first ready frame.
+let bootReadyAt: number | null = null;
+
+export function markBootReady(clockElapsed: number) {
+  if (bootReadyAt === null) bootReadyAt = clockElapsed;
 }
 
 export function timelineTime(elapsed: number): number {
   // Freeze animation at t=0 until assets are ready (boot screen visible).
   if (!isBootReady()) return 0;
-  return elapsed + TIME_OFFSET;
+  if (bootReadyAt === null) bootReadyAt = elapsed;
+  return Math.max(0, elapsed - bootReadyAt) + TIME_OFFSET;
 }
 
 export function clamp01(value: number): number {

@@ -1,5 +1,6 @@
 ---
 import NeuronBackground from "../components/NeuronBackground";
+import NervyLogo from "../components/NervyLogo";
 ---
 
 <html lang="es">
@@ -52,8 +53,11 @@ import NeuronBackground from "../components/NeuronBackground";
 			<div class="glitch-slices" aria-hidden="true"></div>
 
 			<div class="windows" aria-hidden="true">
-				<div class="win pop" style="left:1%;top:4%;width:34vw;height:28vh;animation-delay:0.2s;">
+				<div class="win pop neural-logo-win" style="left:1%;top:4%;width:34vw;height:28vh;animation-delay:0.2s;">
 					<div class="window-titlebar"><span class="window-title">neural_field.exe</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+					<div class="win-content logo-slot">
+						<NervyLogo client:load delayMs={900} />
+					</div>
 				</div>
 				<div class="win pop" style="left:62%;top:2%;width:14vw;height:10vh;animation-delay:7.6s;">
 					<div class="window-titlebar"><span class="window-title">sigmoid.dat</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
@@ -91,10 +95,6 @@ import NeuronBackground from "../components/NeuronBackground";
 			</div>
 
 			<header class="hud hud-top">
-				<div class="wordmark">
-					<span class="wordmark-main glitch" data-text="Nervy/AI">Nervy<span class="slash">/</span>AI</span>
-					<span class="wordmark-sub">ticketing system // neural field</span>
-				</div>
 				<span class="meta">EST. MMXXVI</span>
 			</header>
 
@@ -493,6 +493,28 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 		top: -2px;
 		left: -2px;
 		right: -2px;
+		z-index: 2;
+	}
+	.win-content {
+		position: absolute;
+		inset: 24px 0 0 0;
+		display: grid;
+		place-items: center;
+		padding: 10px;
+	}
+	.logo-slot {
+		padding: 14px;
+	}
+	.logo-slot :global(.nervy-logo),
+	.logo-slot :global(canvas) {
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+	}
+	.neural-logo-win {
+		background: rgba(233, 235, 223, 0.04);
 	}
 
 	.window-buttons {
