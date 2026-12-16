@@ -788,24 +788,10 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 		inset: 0;
 		display: grid;
 		place-items: center;
-		background: rgba(233, 235, 223, 0.18);
-		backdrop-filter: blur(8px) saturate(0.85);
-		-webkit-backdrop-filter: blur(8px) saturate(0.85);
+		background: transparent;
 		z-index: 30;
 		pointer-events: none;
 		transition: opacity 0.35s ease, transform 0.35s ease;
-	}
-	.boot-overlay::before {
-		content: "";
-		position: absolute;
-		width: min(820px, 78vw);
-		height: min(520px, 68vh);
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-		background: radial-gradient(ellipse at center, rgba(220, 232, 214, 0.85) 0%, rgba(233, 235, 223, 0.35) 45%, rgba(233, 235, 223, 0) 72%);
-		filter: blur(18px);
-		pointer-events: none;
 	}
 	.boot-overlay.done {
 		opacity: 0;
@@ -816,12 +802,13 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 		width: min(760px, calc(100vw - 48px));
 		max-height: min(460px, calc(100vh - 120px));
 		border: 2px solid rgba(24, 37, 27, 0.75);
-		box-shadow: 6px 6px 0 rgba(24, 37, 27, 0.14), 0 0 0 1px rgba(233,235,223,0.4);
-		background: rgba(238, 240, 228, 0.58);
-		backdrop-filter: blur(4px);
-		-webkit-backdrop-filter: blur(4px);
+		box-shadow: 6px 6px 0 rgba(24, 37, 27, 0.14), 0 0 0 1px rgba(233,235,223,0.35);
+		background: rgba(238, 240, 228, 0.28);
+		backdrop-filter: blur(10px) saturate(0.8);
+		-webkit-backdrop-filter: blur(10px) saturate(0.8);
 		color: var(--ink);
 		pointer-events: auto;
+		overflow: hidden;
 	}
 	.boot-titlebar {
 		position: relative;
