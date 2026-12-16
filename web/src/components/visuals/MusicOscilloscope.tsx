@@ -248,19 +248,21 @@ export default function MusicOscilloscope({
       />
       <button
         type="button"
-        onClick={toggle}
+        onPointerDown={(e) => { e.stopPropagation(); }}
+        onClick={(e) => { e.stopPropagation(); void toggle(); }}
         aria-label={playing ? "Pause music" : "Play music"}
         style={{
           position: "absolute",
           left: 8,
           bottom: 8,
-          zIndex: 5,
+          zIndex: 20,
+          pointerEvents: "auto",
           fontFamily: "var(--pixel, monospace)",
           fontSize: 13,
           lineHeight: 1,
           padding: "5px 8px",
           color: "#d8e6d2",
-          background: "rgba(20, 30, 22, 0.55)",
+          background: "rgba(20, 30, 22, 0.72)",
           border: "1px solid rgba(140, 170, 140, 0.45)",
           cursor: "pointer",
           letterSpacing: "0.5px",
