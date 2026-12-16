@@ -198,7 +198,7 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 			// Ease the displayed value toward real progress so it feels like apt.
 			const smooth = () => {
 				if (shownPct < targetPct) {
-					shownPct = Math.min(targetPct, shownPct + Math.max(0.6, (targetPct - shownPct) * 0.18));
+					shownPct = Math.min(targetPct, shownPct + Math.max(0.25, (targetPct - shownPct) * 0.12));
 					renderBar(shownPct);
 				}
 				// Log follows displayed progress (stretches to 100%).
@@ -206,10 +206,10 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 				requestAnimationFrame(smooth);
 			};
 			requestAnimationFrame(smooth);
-			// Nudge progress while waiting so it never feels stuck at 0.
+			// Nudge progress while waiting so it never feels stuck at 0 (caps at 99).
 			const nudge = setInterval(() => {
-				if (targetPct < 98) targetPct = Math.max(targetPct, Math.min(98, targetPct + 0.8));
-			}, 200);
+				if (targetPct < 99) targetPct = Math.max(targetPct, Math.min(99, targetPct + 0.35));
+			}, 250);
 			const finish = () => {
 				if (!overlay || overlay.classList.contains('done')) return;
 				targetPct = 100;
