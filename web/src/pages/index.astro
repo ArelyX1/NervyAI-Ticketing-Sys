@@ -165,22 +165,17 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 			// Pause window-pop animations until boot is ready.
 			stage?.classList.add('booting');
 
-			// Stream the log lines quickly so it feels like a real boot.
+			// Log reveal is paced by loading progress so it reaches 100% together.
 			const lines = LOG.split('\n');
-			let i = 0;
-			const tick = () => {
+			let shownLines = 0;
+			const renderLog = (pct) => {
 				if (!logEl) return;
-				const chunk = lines.slice(i, i + 2).join('\n');
-				if (chunk) {
-					logEl.textContent += (logEl.textContent ? '\n' : '') + chunk;
-					logEl.scrollTop = logEl.scrollHeight;
-				}
-				i += 2;
-				if (i < lines.length) {
-					setTimeout(tick, 35);
-				}
+				const count = Math.min(lines.length, Math.floor((Math.max(0, Math.min(100, pct)) / 100) * lines.length));
+				if (count === shownLines) return;
+				shownLines = count;
+				logEl.textContent = lines.slice(0, count).join('\n');
+				logEl.scrollTop = logEl.scrollHeight;
 			};
-			tick();
 
 			// APT-style progress bar (bottom of boot window).
 			const barFill = document.getElementById('boot-bar-fill');
@@ -199,24 +194,28 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 				if (barFill) barFill.style.width = `${p}%`;
 			};
 			renderBar(0);
+			renderLog(0);
 			// Ease the displayed value toward real progress so it feels like apt.
 			const smooth = () => {
 				if (shownPct < targetPct) {
 					shownPct = Math.min(targetPct, shownPct + Math.max(0.6, (targetPct - shownPct) * 0.18));
 					renderBar(shownPct);
 				}
+				// Log follows displayed progress (stretches to 100%).
+				renderLog(shownPct);
 				requestAnimationFrame(smooth);
 			};
 			requestAnimationFrame(smooth);
 			// Nudge progress while waiting so it never feels stuck at 0.
 			const nudge = setInterval(() => {
-				if (targetPct < 90) targetPct = Math.max(targetPct, Math.min(90, targetPct + 1.5));
-			}, 180);
+				if (targetPct < 98) targetPct = Math.max(targetPct, Math.min(98, targetPct + 0.8));
+			}, 200);
 			const finish = () => {
 				if (!overlay || overlay.classList.contains('done')) return;
 				targetPct = 100;
 				shownPct = 100;
 				renderBar(100);
+				renderLog(100);
 				clearInterval(nudge);
 				if (label) label.textContent = ' MODULOS LISTOS. INICIANDO...';
 				overlay.classList.add('done');

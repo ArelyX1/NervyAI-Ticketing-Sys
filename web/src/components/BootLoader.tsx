@@ -31,13 +31,17 @@ export default function BootLoader() {
   }, [progress, loaded, total, active]);
 
   useFrame((state) => {
-    const pct = total === 0 && !active ? 100 : progress;
-    emit(pct);
-    if (signaled.current) return;
+    // Cap reported progress at 99 until truly ready, so the log/progress can
+    // stretch across the full load and we don't jump to 100 early.
+    let pct = total === 0 && !active ? 100 : progress;
+    if (pct >= 100 && active) pct = 99;
+    if (signaled.current) { emit(100); return; }
+
     // Ready when loader is idle and either everything loaded or nothing to load.
     const done = !active && (total === 0 || (loaded > 0 && loaded === total) || progress >= 100);
     if (done) {
       settled.current += state.clock.getDelta();
+      emit(99); // hold at 99 while settling
       // small settle so first GPU compile/frame is out of the way
       if (settled.current > 0.05) {
         signaled.current = true;
@@ -47,6 +51,7 @@ export default function BootLoader() {
       }
     } else {
       settled.current = 0;
+      emit(Math.min(pct, 99));
     }
   });
 
