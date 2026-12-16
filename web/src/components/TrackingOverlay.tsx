@@ -46,8 +46,10 @@ export default function TrackingOverlay() {
       const points = motionTracker.points;
       // Only track targets that are actually on screen, otherwise all boxes
       // would point at stale off-viewport positions.
-      const active = points.filter((point) => point.active);
-      const pool = active.length > 0 ? active : points;
+      const activePoints = points.filter((point) => point.active);
+      const pool = activePoints.length > 0 ? activePoints : points;
+      const vw = overlay.current?.clientWidth ?? 800;
+      const vh = overlay.current?.clientHeight ?? 600;
 
       for (let i = 0; i < BOX_COUNT; i++) {
         const element = boxes.current[i];
@@ -67,17 +69,22 @@ export default function TrackingOverlay() {
         const width = Math.round(baseWidth * wobble);
         const height = Math.round(baseHeight * wobble);
 
+        // Spread boxes around the target so they don't pile up on one side.
+        // Offsets are deterministic per box+hop but distributed across the screen.
+        const spreadX = (hash01(i * 13.7 + hop * 2.3) - 0.5) * 260;
+        const spreadY = (hash01(i * 9.9 + hop * 1.7) - 0.5) * 200;
+
         // Burst + flicker: boxes vanish and reappear elsewhere quickly.
         const burst = Math.sin(seconds * 2.4 + i * 1.9) > -0.15;
         const flicker = hash01(i * 11 + Math.floor(now / 80)) > 0.2;
-        const active = point.active && burst && flicker;
+        const activeBox = point.active && burst && flicker;
 
-        element.style.opacity = active ? "1" : "0";
+        element.style.opacity = activeBox ? "1" : "0";
         element.style.width = `${width}px`;
         element.style.height = `${height}px`;
-        element.style.transform = `translate3d(${point.x - width / 2}px, ${
-          point.y - height / 2
-        }px, 0)`;
+        const x = Math.max(8, Math.min(vw - width - 8, point.x - width / 2 + spreadX));
+        const y = Math.max(8, Math.min(vh - height - 8, point.y - height / 2 + spreadY));
+        element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
         const tag = element.querySelector(".cv-tag");
         if (tag) {

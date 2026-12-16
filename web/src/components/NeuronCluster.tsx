@@ -66,6 +66,30 @@ function buildNodes(): NodeConfig[] {
       detail: i % 4 === 0 ? 2 : 1,
     });
   }
+  // nudge apart any neurons that ended up too close
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i].position;
+      const b = nodes[j].position;
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const dz = b[2] - a[2];
+      const d = Math.hypot(dx, dy, dz) || 0.001;
+      const min = 1.6;
+      if (d < min) {
+        const push = (min - d) / 2;
+        const nx = dx / d;
+        const ny = dy / d;
+        const nz = dz / d;
+        a[0] -= nx * push;
+        a[1] -= ny * push;
+        a[2] -= nz * push;
+        b[0] += nx * push;
+        b[1] += ny * push;
+        b[2] += nz * push;
+      }
+    }
+  }
   return nodes;
 }
 
