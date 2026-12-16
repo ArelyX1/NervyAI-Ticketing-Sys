@@ -44,7 +44,7 @@ function buildNodes(): NodeConfig[] {
     },
   ];
 
-  const count = 30;
+  const count = 33;
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2 + (random() - 0.5) * 0.5;
     const ring = 2.6 + random() * 5.6;
@@ -158,12 +158,12 @@ function Synapses() {
       const mid = a.clone().lerp(b, 0.5);
 
       // Lift the curve slightly so it reads as an axon arc, not a straight wire.
-      const lift = 0.35 + random() * 0.9;
-      const side = (index % 2 === 0 ? 1 : -1) * (0.15 + random() * 0.5);
+      const lift = 0.15 + random() * 0.45;
+      const side = (index % 2 === 0 ? 1 : -1) * (0.08 + random() * 0.25);
       const control = mid.clone();
       control.y += lift;
       control.z += side;
-      control.x += (random() - 0.5) * 0.6;
+      control.x += (random() - 0.5) * 0.3;
 
       curves.push(new THREE.QuadraticBezierCurve3(a, control, b));
       // Small synapse junction marker near the dendrite contact.

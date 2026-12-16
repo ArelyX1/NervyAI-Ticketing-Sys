@@ -17,48 +17,19 @@ interface ProjectDef {
 // Project "windows" wired into neuron dendrites (inputs).
 // Frame sits near center; a synapse line connects frame -> dendrite.
 const PROJECTS: ProjectDef[] = [
-  {
-    src: "/adan_creation_art.avif",
-    nodeIndex: 0,
-    pick: 0,
-    position: [-3.6, 2.1, -20.8],
-    scale: 0.9,
-  },
-  {
-    src: "/adan_creation_art.avif",
-    nodeIndex: 6,
-    pick: 1,
-    position: [3.7, 2.0, -21.6],
-    scale: 0.78,
-  },
-  {
-    src: "/adan_creation_art.avif",
-    nodeIndex: 12,
-    pick: 2,
-    position: [-3.8, -2.0, -22.2],
-    scale: 0.82,
-  },
-  {
-    src: "/adan_creation_art.avif",
-    nodeIndex: 18,
-    pick: 3,
-    position: [3.5, -2.1, -23.0],
-    scale: 0.72,
-  },
-  {
-    src: "/adan_creation_art.avif",
-    nodeIndex: 24,
-    pick: 4,
-    position: [0.0, 2.9, -23.8],
-    scale: 0.68,
-  },
-  {
-    src: "/adan_creation_art.avif",
-    nodeIndex: 9,
-    pick: 1,
-    position: [0.2, -2.9, -21.2],
-    scale: 0.7,
-  },
+  { src: "/adan_creation_art.avif", nodeIndex: 0, pick: 0, position: [-3.2, 1.9, -20.8], scale: 0.82 },
+  { src: "/adan_creation_art.avif", nodeIndex: 6, pick: 1, position: [3.3, 1.8, -21.4], scale: 0.72 },
+  { src: "/adan_creation_art.avif", nodeIndex: 12, pick: 2, position: [-3.4, -1.8, -22.0], scale: 0.74 },
+  { src: "/adan_creation_art.avif", nodeIndex: 18, pick: 3, position: [3.1, -1.9, -22.8], scale: 0.66 },
+  { src: "/adan_creation_art.avif", nodeIndex: 24, pick: 4, position: [-0.2, 2.8, -23.4], scale: 0.62 },
+  { src: "/adan_creation_art.avif", nodeIndex: 9, pick: 1, position: [0.4, -2.8, -21.0], scale: 0.64 },
+  { src: "/adan_creation_art.avif", nodeIndex: 3, pick: 2, position: [-1.8, 0.9, -20.2], scale: 0.58 },
+  { src: "/adan_creation_art.avif", nodeIndex: 15, pick: 0, position: [1.9, 0.8, -22.4], scale: 0.56 },
+  { src: "/adan_creation_art.avif", nodeIndex: 21, pick: 3, position: [-2.2, -0.6, -23.6], scale: 0.6 },
+  { src: "/adan_creation_art.avif", nodeIndex: 27, pick: 1, position: [2.1, -0.7, -20.6], scale: 0.54 },
+  { src: "/adan_creation_art.avif", nodeIndex: 30, pick: 2, position: [-0.8, 1.5, -24.2], scale: 0.52 },
+  { src: "/adan_creation_art.avif", nodeIndex: 33, pick: 4, position: [0.9, -1.4, -24.0], scale: 0.52 },
+  { src: "/adan_creation_art.avif", nodeIndex: 11, pick: 0, position: [2.8, 2.7, -23.2], scale: 0.5 },
 ];
 
 const VERT = /* glsl */ `
@@ -135,12 +106,12 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
     const tEdge = 1 / Math.max(Math.abs(dir.x) / hw, Math.abs(dir.y) / hh, 0.001);
     const frameEdge = center.clone().add(dir.clone().multiplyScalar(Math.min(tEdge, dist * 0.45)));
 
-    // Curve from frame edge -> dendrite anchor (reads like an input fiber).
+    // Curve from frame edge -> dendrite anchor (tight, direct fiber).
     const mid = frameEdge.clone().lerp(anchor, 0.5);
-    mid.y += (index % 2 === 0 ? 1 : -1) * 0.25;
-    mid.z += 0.18;
+    mid.y += (index % 2 === 0 ? 1 : -1) * 0.08;
+    mid.z += 0.05;
     const curve = new THREE.QuadraticBezierCurve3(frameEdge, mid, anchor);
-    const pts = curve.getPoints(20);
+    const pts = curve.getPoints(16);
     const lineGeom = new THREE.BufferGeometry().setFromPoints(pts);
 
     // Frame border.
@@ -179,7 +150,7 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
       material.current.uniforms.uTime.value = t;
       material.current.uniforms.uOpacity.value = reveal * 0.92;
     }
-    if (lineMat.current) lineMat.current.opacity = reveal * 0.6;
+    if (lineMat.current) lineMat.current.opacity = reveal * 0.45;
     if (borderMat.current) borderMat.current.opacity = reveal * 0.85;
     if (dotMat.current) dotMat.current.opacity = reveal * 0.9;
   });
@@ -203,7 +174,7 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
 
       {/* synapse dot where it plugs into the dendrite */}
       <mesh position={anchor}>
-        <circleGeometry args={[0.055, 10]} />
+        <circleGeometry args={[0.04, 8]} />
         <meshBasicMaterial ref={dotMat} color="#2f4a37" transparent opacity={0} />
       </mesh>
 
@@ -238,7 +209,7 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
         </mesh>
         {/* small connector nub on frame edge */}
         <mesh position={[frameEdge.x - def.position[0], frameEdge.y - def.position[1], 0.01]}>
-          <circleGeometry args={[0.035, 8]} />
+          <circleGeometry args={[0.025, 8]} />
           <meshBasicMaterial color="#3f5a45" transparent opacity={0.8} />
         </mesh>
       </group>
