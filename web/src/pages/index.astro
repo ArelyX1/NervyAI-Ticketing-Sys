@@ -212,12 +212,6 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 			const nudge = setInterval(() => {
 				if (targetPct < 90) targetPct = Math.max(targetPct, Math.min(90, targetPct + 1.5));
 			}, 180);
-			window.addEventListener('nervy:boot-progress', (e) => {
-				const p = Number((e as CustomEvent).detail?.progress ?? 0);
-				targetPct = Math.max(targetPct, p);
-				if (p >= 100) targetPct = 100;
-			});
-
 			const finish = () => {
 				if (!overlay || overlay.classList.contains('done')) return;
 				targetPct = 100;
@@ -225,14 +219,20 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 				renderBar(100);
 				clearInterval(nudge);
 				if (label) label.textContent = ' MODULOS LISTOS. INICIANDO...';
-				// let the last line be visible briefly, then hide and start animations
-				setTimeout(() => {
-					overlay.classList.add('done');
-					stage?.classList.remove('booting');
-					stage?.classList.add('booted');
-					setTimeout(() => overlay.remove(), 500);
-				}, 450);
+				overlay.classList.add('done');
+				stage?.classList.remove('booting');
+				stage?.classList.add('booted');
+				setTimeout(() => overlay.remove(), 350);
 			};
+
+			window.addEventListener('nervy:boot-progress', (e) => {
+				const p = Number((e as CustomEvent).detail?.progress ?? 0);
+				targetPct = Math.max(targetPct, p);
+				if (p >= 100) {
+					targetPct = 100;
+					finish();
+				}
+			});
 
 			window.addEventListener('nervy:boot-ready', finish, { once: true });
 			// Safety fallback in case the event never fires.

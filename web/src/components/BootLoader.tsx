@@ -39,7 +39,7 @@ export default function BootLoader() {
     if (done) {
       settled.current += state.clock.getDelta();
       // small settle so first GPU compile/frame is out of the way
-      if (settled.current > 0.25) {
+      if (settled.current > 0.05) {
         signaled.current = true;
         markBootReady(state.clock.elapsedTime);
         emit(100);
