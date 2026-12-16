@@ -29,6 +29,16 @@ import NeuronBackground from "../components/NeuronBackground";
 					</div>
 					<div class="boot-body">
 						<pre id="boot-log" class="boot-log"></pre>
+						<div class="boot-progress">
+							<div class="boot-progress-row">
+								<span class="boot-progress-label">Progreso</span>
+								<span id="boot-percent" class="boot-percent">0%</span>
+							</div>
+							<div class="boot-bar" aria-hidden="true">
+								<span id="boot-bar-fill" class="boot-bar-fill"></span>
+							</div>
+							<div id="boot-bar-text" class="boot-bar-text">[------------------------------]   0%</div>
+						</div>
 						<div class="boot-status"><span id="boot-cursor" class="boot-cursor">█</span><span id="boot-label"> CARGANDO MODULOS...</span></div>
 					</div>
 				</div>
@@ -172,8 +182,48 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 			};
 			tick();
 
+			// APT-style progress bar (bottom of boot window).
+			const barFill = document.getElementById('boot-bar-fill');
+			const barText = document.getElementById('boot-bar-text');
+			const pctEl = document.getElementById('boot-percent');
+			let shownPct = 0;
+			let targetPct = 0;
+			const renderBar = (pct) => {
+				const p = Math.max(0, Math.min(100, Math.round(pct)));
+				const width = 30;
+				const filled = Math.round((p / 100) * width);
+				const empty = width - filled;
+				const bar = '[' + '#'.repeat(filled) + '.'.repeat(empty) + ']';
+				if (barText) barText.textContent = `${bar} ${String(p).padStart(3, ' ')}%`;
+				if (pctEl) pctEl.textContent = `${p}%`;
+				if (barFill) barFill.style.width = `${p}%`;
+			};
+			renderBar(0);
+			// Ease the displayed value toward real progress so it feels like apt.
+			const smooth = () => {
+				if (shownPct < targetPct) {
+					shownPct = Math.min(targetPct, shownPct + Math.max(0.6, (targetPct - shownPct) * 0.18));
+					renderBar(shownPct);
+				}
+				requestAnimationFrame(smooth);
+			};
+			requestAnimationFrame(smooth);
+			// Nudge progress while waiting so it never feels stuck at 0.
+			const nudge = setInterval(() => {
+				if (targetPct < 90) targetPct = Math.max(targetPct, Math.min(90, targetPct + 1.5));
+			}, 180);
+			window.addEventListener('nervy:boot-progress', (e) => {
+				const p = Number((e as CustomEvent).detail?.progress ?? 0);
+				targetPct = Math.max(targetPct, p);
+				if (p >= 100) targetPct = 100;
+			});
+
 			const finish = () => {
 				if (!overlay || overlay.classList.contains('done')) return;
+				targetPct = 100;
+				shownPct = 100;
+				renderBar(100);
+				clearInterval(nudge);
 				if (label) label.textContent = ' MODULOS LISTOS. INICIANDO...';
 				// let the last line be visible briefly, then hide and start animations
 				setTimeout(() => {
@@ -738,21 +788,38 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 		inset: 0;
 		display: grid;
 		place-items: center;
-		background: rgba(233, 235, 223, 0.45);
+		background: rgba(233, 235, 223, 0.18);
+		backdrop-filter: blur(8px) saturate(0.85);
+		-webkit-backdrop-filter: blur(8px) saturate(0.85);
 		z-index: 30;
 		pointer-events: none;
 		transition: opacity 0.35s ease, transform 0.35s ease;
+	}
+	.boot-overlay::before {
+		content: "";
+		position: absolute;
+		width: min(820px, 78vw);
+		height: min(520px, 68vh);
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		background: radial-gradient(ellipse at center, rgba(220, 232, 214, 0.85) 0%, rgba(233, 235, 223, 0.35) 45%, rgba(233, 235, 223, 0) 72%);
+		filter: blur(18px);
+		pointer-events: none;
 	}
 	.boot-overlay.done {
 		opacity: 0;
 		transform: scale(1.01);
 	}
 	.boot-window {
+		position: relative;
 		width: min(760px, calc(100vw - 48px));
-		max-height: min(420px, calc(100vh - 120px));
-		border: 2px solid var(--ink);
-		box-shadow: 6px 6px 0 rgba(24, 37, 27, 0.18);
-		background: #eef0e4;
+		max-height: min(460px, calc(100vh - 120px));
+		border: 2px solid rgba(24, 37, 27, 0.75);
+		box-shadow: 6px 6px 0 rgba(24, 37, 27, 0.14), 0 0 0 1px rgba(233,235,223,0.4);
+		background: rgba(238, 240, 228, 0.58);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
 		color: var(--ink);
 		pointer-events: auto;
 	}
@@ -763,17 +830,50 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 	.boot-body {
 		padding: 14px 16px 16px;
 		font-family: var(--pixel);
+		background: linear-gradient(180deg, rgba(233, 235, 223, 0.25), rgba(233, 235, 223, 0.05));
 	}
 	.boot-log {
 		margin: 0;
-		max-height: 300px;
+		max-height: 280px;
 		overflow: auto;
 		white-space: pre-wrap;
 		font-family: var(--pixel);
 		font-size: 16px;
 		line-height: 1.25;
+		color: #24362a;
+		text-shadow: 0 0 1px rgba(47, 74, 55, 0.18);
+	}
+	.boot-progress {
+		margin-top: 12px;
+		font-family: var(--pixel);
+	}
+	.boot-progress-row {
+		display: flex;
+		justify-content: space-between;
+		font-size: 16px;
 		color: #2a3d2f;
-		text-shadow: 0 0 1px rgba(47, 74, 55, 0.2);
+		margin-bottom: 4px;
+	}
+	.boot-bar {
+		height: 10px;
+		border: 1px solid rgba(24, 37, 27, 0.55);
+		background: rgba(24, 37, 27, 0.08);
+		padding: 1px;
+	}
+	.boot-bar-fill {
+		display: block;
+		height: 100%;
+		width: 0%;
+		background: #2f4a37;
+		box-shadow: inset 0 0 0 1px rgba(233,235,223,0.2);
+		transition: width 0.12s linear;
+	}
+	.boot-bar-text {
+		margin-top: 6px;
+		font-size: 16px;
+		color: #2a3d2f;
+		white-space: pre;
+		letter-spacing: 0.5px;
 	}
 	.boot-status {
 		margin-top: 10px;

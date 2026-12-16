@@ -10,8 +10,29 @@ export default function BootLoader() {
   const { active, progress, loaded, total } = useProgress();
   const signaled = useRef(false);
   const settled = useRef(0);
+  const last = useRef(-1);
+
+  const emit = (pct: number) => {
+    const p = Math.max(0, Math.min(100, pct));
+    if (p === last.current) return;
+    last.current = p;
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("nervy:boot-progress", {
+          detail: { progress: p, loaded, total, active },
+        })
+      );
+    }
+  };
+
+  useEffect(() => {
+    const pct = total === 0 && !active ? 100 : progress;
+    emit(pct);
+  }, [progress, loaded, total, active]);
 
   useFrame((state) => {
+    const pct = total === 0 && !active ? 100 : progress;
+    emit(pct);
     if (signaled.current) return;
     // Ready when loader is idle and either everything loaded or nothing to load.
     const done = !active && (total === 0 || (loaded > 0 && loaded === total) || progress >= 100);
@@ -21,6 +42,7 @@ export default function BootLoader() {
       if (settled.current > 0.25) {
         signaled.current = true;
         markBootReady(state.clock.elapsedTime);
+        emit(100);
         signalBootReady();
       }
     } else {
@@ -33,7 +55,7 @@ export default function BootLoader() {
     const id = window.setTimeout(() => {
       if (signaled.current) return;
       signaled.current = true;
-      // timelineTime will set bootReadyAt on first ready frame.
+      emit(100);
       signalBootReady();
     }, 8000);
     return () => window.clearTimeout(id);
