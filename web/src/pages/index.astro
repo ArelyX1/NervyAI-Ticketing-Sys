@@ -248,12 +248,12 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 				clearInterval(nudge);
 				if (label) label.textContent = ' MODULOS LISTOS. INICIANDO...';
 
-				// Start the main (3D) animation now, keep loader visible 1s more.
+				// Start the main (3D) animation now, keep loader visible 2.5s more.
 				startMain();
 				setTimeout(() => {
 					overlay.classList.add('done');
 					if (reduced) removeBootWindow();
-				}, 1000);
+				}, 2500);
 			};
 
 			window.addEventListener('nervy:boot-progress', (e) => {
