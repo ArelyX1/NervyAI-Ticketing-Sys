@@ -53,7 +53,7 @@ import NervyLogo from "../components/NervyLogo";
 			<div class="glitch-slices" aria-hidden="true"></div>
 
 			<div class="windows" aria-hidden="true">
-				<div class="win pop neural-logo-win" style="left:1%;top:4%;width:34vw;height:28vh;animation-delay:0.2s;">
+				<div class="win pop neural-logo-win" style="left:1%;top:4%;width:min(20vw, 34vh);aspect-ratio:1/1;animation-delay:0.2s;">
 					<div class="window-titlebar"><span class="window-title">neural_field.exe</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 					<div class="win-content logo-slot">
 						<NervyLogo client:load delayMs={900} />
@@ -503,7 +503,8 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 		padding: 10px;
 	}
 	.logo-slot {
-		padding: 14px;
+		padding: 10px;
+		overflow: hidden;
 	}
 	.logo-slot :global(.nervy-logo),
 	.logo-slot :global(canvas) {
@@ -515,6 +516,8 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 	}
 	.neural-logo-win {
 		background: rgba(233, 235, 223, 0.04);
+		/* keep the logo window square-ish so the 1:1 logo fits cleanly */
+		aspect-ratio: 1 / 1;
 	}
 
 	.window-buttons {
