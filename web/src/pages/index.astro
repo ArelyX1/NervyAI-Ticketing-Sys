@@ -210,6 +210,29 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 			const nudge = setInterval(() => {
 				if (targetPct < 99) targetPct = Math.max(targetPct, Math.min(99, targetPct + 0.35));
 			}, 250);
+			// Signal-based handoff: DOM owns closing the window, then signals React.
+			let bootCompleted = false;
+			const completeBoot = () => {
+				if (bootCompleted) return;
+				bootCompleted = true;
+				overlay?.removeEventListener('transitionend', onBootFadeDone);
+				overlay?.remove();
+				stage?.classList.remove('booting');
+				stage?.classList.add('booted');
+				window.dispatchEvent(new CustomEvent('nervy:boot-complete'));
+			};
+
+			// When the fade finishes, the boot window is really gone. Only then
+			// remove it, unpause the window pops, and start the main animation.
+			const onBootFadeDone = (e: Event) => {
+				if ((e as TransitionEvent).propertyName !== 'opacity') return;
+				completeBoot();
+			};
+			overlay?.addEventListener('transitionend', onBootFadeDone);
+
+			const reduced =
+				window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 			const finish = () => {
 				if (!overlay || overlay.classList.contains('done')) return;
 				targetPct = 100;
@@ -219,9 +242,8 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 				clearInterval(nudge);
 				if (label) label.textContent = ' MODULOS LISTOS. INICIANDO...';
 				overlay.classList.add('done');
-				stage?.classList.remove('booting');
-				stage?.classList.add('booted');
-				setTimeout(() => overlay.remove(), 350);
+				// No transition event in reduced-motion -> signal immediately.
+				if (reduced) completeBoot();
 			};
 
 			window.addEventListener('nervy:boot-progress', (e) => {
@@ -232,10 +254,6 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 					finish();
 				}
 			});
-
-			window.addEventListener('nervy:boot-ready', finish, { once: true });
-			// Safety fallback in case the event never fires.
-			setTimeout(finish, 9000);
 		</script>
 	</body>
 </html>

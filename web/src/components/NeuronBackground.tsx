@@ -44,6 +44,10 @@ export default function NeuronBackground() {
         color="#b9cfb4"
       />
 
+      {/* Keep first in the useFrame order so the boot-complete signal starts
+          the timeline before any other scene animation reads it. */}
+      <BootLoader />
+
       <Suspense fallback={null}>
         <BrainIntro />
       </Suspense>
@@ -53,7 +57,6 @@ export default function NeuronBackground() {
         <ProjectNodes />
       </Suspense>
       <CameraRig />
-      <BootLoader />
       {!asciiDisabled && <AsciiPost />}
     </Canvas>
     <TrackingOverlay />
