@@ -86,16 +86,17 @@ export default function MusicSpectrogram({
   return (
     <div
       className={`music-spectrogram ${className}`.trim()}
-      style={{ width: "100%", height: "100%", position: "relative", background: "#0d100d" }}
+      style={{ width: "100%", height: "100%", position: "relative", background: "transparent" }}
     >
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 2.2, 3.6], fov: 45, near: 0.1, far: 50 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+        }}
       >
-        <color attach="background" args={["#0d100d"]} />
-        <fog attach="fog" args={["#0d100d", 4, 10]} />
-        <ambientLight intensity={0.35} />
+        <ambientLight intensity={0.45} />
         <directionalLight position={[2, 4, 2]} intensity={1.1} color="#ffe8c8" />
         <directionalLight position={[-3, 2, -2]} intensity={0.35} color="#88a0ff" />
         <Suspense fallback={null}>
@@ -111,8 +112,6 @@ export default function MusicSpectrogram({
             noiseFloor={noiseFloor}
           />
         </Suspense>
-        {/* Static floor grid for context */}
-        <gridHelper args={[6, 12, "#2a3a2a", "#1a241a"]} position={[0, -0.46, 0]} />
         <OrbitControls
           enablePan={false}
           enableZoom={false}
