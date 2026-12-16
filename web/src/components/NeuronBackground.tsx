@@ -6,6 +6,7 @@ import BrainIntro from "./BrainIntro";
 import CameraRig from "./CameraRig";
 import NeuronCluster from "./NeuronCluster";
 import NeuronLayers from "./NeuronLayers";
+import ProjectNodes from "./ProjectNodes";
 import TrackingOverlay from "./TrackingOverlay";
 
 export default function NeuronBackground() {
@@ -47,6 +48,9 @@ export default function NeuronBackground() {
       </Suspense>
       <NeuronLayers />
       <NeuronCluster />
+      <Suspense fallback={null}>
+        <ProjectNodes />
+      </Suspense>
       <CameraRig />
       {!asciiDisabled && <AsciiPost />}
     </Canvas>

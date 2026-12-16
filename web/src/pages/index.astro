@@ -29,40 +29,40 @@ import NeuronBackground from "../components/NeuronBackground";
 			<div class="glitch-slices" aria-hidden="true"></div>
 
 			<div class="windows" aria-hidden="true">
-				<div class="win" style="left:1%;top:4%;width:34vw;height:28vh;">
+				<div class="win pop" style="left:1%;top:4%;width:34vw;height:28vh;animation-delay:0.15s;">
 					<div class="window-titlebar"><span class="window-title">neural_field.exe</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:62%;top:2%;width:14vw;height:10vh;">
+				<div class="win pop" style="left:62%;top:2%;width:14vw;height:10vh;animation-delay:1.1s;">
 					<div class="window-titlebar"><span class="window-title">sigmoid.dat</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:74%;top:18%;width:24vw;height:34vh;">
+				<div class="win pop" style="left:74%;top:18%;width:24vw;height:34vh;animation-delay:0.55s;">
 					<div class="window-titlebar"><span class="window-title">tickets.db</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:38%;top:8%;width:10vw;height:8vh;">
+				<div class="win pop" style="left:38%;top:8%;width:10vw;height:8vh;animation-delay:2.4s;">
 					<div class="window-titlebar"><span class="window-title">tracker.log</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:4%;top:52%;width:18vw;height:22vh;">
+				<div class="win pop" style="left:4%;top:52%;width:18vw;height:22vh;animation-delay:0.85s;">
 					<div class="window-titlebar"><span class="window-title">dendrite.map</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:46%;top:38%;width:26vw;height:16vh;">
+				<div class="win pop" style="left:46%;top:38%;width:26vw;height:16vh;animation-delay:1.7s;">
 					<div class="window-titlebar"><span class="window-title">output.bin</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:28%;top:66%;width:12vw;height:18vh;">
+				<div class="win pop" style="left:28%;top:66%;width:12vw;height:18vh;animation-delay:2.9s;">
 					<div class="window-titlebar"><span class="window-title">axon.trace</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:58%;top:68%;width:30vw;height:12vh;">
+				<div class="win pop" style="left:58%;top:68%;width:30vw;height:12vh;animation-delay:1.35s;">
 					<div class="window-titlebar"><span class="window-title">weights.cfg</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:82%;top:58%;width:9vw;height:7vh;">
+				<div class="win pop" style="left:82%;top:58%;width:9vw;height:7vh;animation-delay:3.3s;">
 					<div class="window-titlebar"><span class="window-title">membrane.v</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win" style="left:18%;top:28%;width:20vw;height:9vh;">
+				<div class="win pop" style="left:18%;top:28%;width:20vw;height:9vh;animation-delay:2.1s;">
 					<div class="window-titlebar"><span class="window-title">synapse.log</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win ghost" style="left:86%;top:4%;width:8vw;height:6vh;">
+				<div class="win ghost pop" style="left:86%;top:4%;width:8vw;height:6vh;animation-delay:3.8s;">
 					<div class="window-titlebar"><span class="window-title">loss.tmp</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
-				<div class="win ghost" style="left:44%;top:24%;width:16vw;height:7vh;">
+				<div class="win ghost pop" style="left:44%;top:24%;width:16vw;height:7vh;animation-delay:2.7s;">
 					<div class="window-titlebar"><span class="window-title">bias.bin</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 				</div>
 			</div>
@@ -264,6 +264,31 @@ import NeuronBackground from "../components/NeuronBackground";
 		opacity: 0.5;
 		border-style: dashed;
 		box-shadow: none;
+	}
+	/* old-internet virus popup pop-in */
+	.win.pop {
+		opacity: 0;
+		transform: scale(0.7);
+		animation: win-pop 0.18s steps(2, end) forwards;
+	}
+	.win.pop::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: repeating-linear-gradient(
+			0deg,
+			rgba(24, 37, 27, 0.06) 0 2px,
+			transparent 2px 4px
+		);
+		opacity: 0;
+		pointer-events: none;
+	}
+	@keyframes win-pop {
+		0%   { opacity: 0; transform: scale(0.6) translate(-8px, 6px); filter: invert(0); }
+		30%  { opacity: 1; transform: scale(1.04) translate(3px, -2px); filter: invert(1); }
+		55%  { opacity: 1; transform: scale(0.98) translate(-2px, 1px); filter: invert(0); }
+		75%  { opacity: 1; transform: scale(1.01) translate(1px, 0); filter: invert(0.15); }
+		100% { opacity: 1; transform: scale(1) translate(0, 0); filter: invert(0); }
 	}
 
 	.window-titlebar {

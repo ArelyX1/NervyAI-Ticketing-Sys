@@ -313,21 +313,21 @@ export default function HeroNeuron({
 
     // Dendritic tree, varied per seed. Kept light for many-neuron scenes.
     const dendrites: THREE.BufferGeometry[] = [];
-    const rootCount =
-      (detail > 1 ? 5 : 4) + Math.floor(random() * 2);
-    const dendriteLength = 1.2 + random() * 0.6;
+    const rootCount = 3 + Math.floor(random() * 5) + (detail > 1 ? 1 : 0);
+    const dendriteLength = 1.0 + random() * 0.9;
     for (let i = 0; i < rootCount; i++) {
-      const angle = (i / rootCount) * Math.PI * 2 + (random() - 0.5) * 0.45;
+      const angle = (i / rootCount) * Math.PI * 2 + (random() - 0.5) * 0.7;
+      const tilt = (random() - 0.5) * 1.1;
       const direction = new THREE.Vector3(
-        Math.cos(angle),
-        Math.sin(angle) * 0.85 + 0.15,
-        (random() - 0.5) * 0.35
+        Math.cos(angle) * (0.8 + random() * 0.4),
+        Math.sin(angle) * (0.65 + random() * 0.5) + tilt * 0.2,
+        (random() - 0.5) * 0.7
       ).normalize();
       growDendrite({
         start: direction.clone().multiplyScalar(somaRadius * 0.8),
         direction,
-        length: dendriteLength,
-        radius: 0.065 + random() * 0.02,
+        length: dendriteLength * (0.75 + random() * 0.55),
+        radius: 0.05 + random() * 0.035,
         depth: Math.min(detail, 2),
         random,
         out: dendrites,

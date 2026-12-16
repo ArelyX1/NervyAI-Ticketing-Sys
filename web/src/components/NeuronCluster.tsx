@@ -39,29 +39,31 @@ function buildNodes(): NodeConfig[] {
       seed: 101,
       position: [0.2, 0.1, -20.5],
       rotation: [0.02, -0.06, 0.02],
-      scale: 0.17,
+      scale: 0.19,
       detail: 2,
     },
   ];
 
-  const count = 20;
+  const count = 30;
   for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2;
-    const ring = 3.4 + random() * 4.2;
-    const x = Math.cos(angle) * ring + (random() - 0.5) * 2.2;
-    const y = (random() - 0.5) * 5.2;
-    const z = -19.5 - random() * 7.5; // depth spread keeps them separated
-    const scale = 0.07 + random() * 0.075;
+    const angle = (i / count) * Math.PI * 2 + (random() - 0.5) * 0.5;
+    const ring = 2.6 + random() * 5.6;
+    const x = Math.cos(angle) * ring + (random() - 0.5) * 2.8;
+    const y = (random() - 0.5) * 6.2;
+    const z = -19.0 - random() * 8.5; // depth spread keeps them separated
+    // wider size variation: tiny to medium
+    const r = random();
+    const scale = 0.045 + r * r * 0.14;
     nodes.push({
-      seed: 200 + i * 37,
+      seed: 200 + i * 37 + Math.floor(random() * 90),
       position: [x, y, z],
       rotation: [
-        (random() - 0.5) * 0.6,
-        (random() - 0.5) * 0.8,
-        (random() - 0.5) * 0.7,
+        (random() - 0.5) * 1.2,
+        (random() - 0.5) * Math.PI * 1.2,
+        (random() - 0.5) * 1.1,
       ],
       scale,
-      detail: i % 5 === 0 ? 2 : 1,
+      detail: i % 4 === 0 ? 2 : 1,
     });
   }
   return nodes;
@@ -122,7 +124,7 @@ function Synapses() {
         .filter(({ j }) => j !== i)
         .sort((a, b) => a.d - b.d);
 
-      const count = i === 0 ? 4 : i % 4 === 0 ? 3 : 2;
+      const count = i === 0 ? 5 : i % 3 === 0 ? 4 : 3;
       for (let k = 0; k < Math.min(count, nearest.length); k++) {
         const j = nearest[k].j;
         // Prefer wiring that goes roughly forward (rightward axon -> leftward dendrite)
