@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 
 import AsciiPost from "./AsciiPost";
+import BootLoader from "./BootLoader";
 import BrainIntro from "./BrainIntro";
 import CameraRig from "./CameraRig";
 import NeuronCluster from "./NeuronCluster";
@@ -52,6 +53,7 @@ export default function NeuronBackground() {
         <ProjectNodes />
       </Suspense>
       <CameraRig />
+      <BootLoader />
       {!asciiDisabled && <AsciiPost />}
     </Canvas>
     <TrackingOverlay />

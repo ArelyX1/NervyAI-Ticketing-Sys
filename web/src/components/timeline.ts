@@ -1,3 +1,5 @@
+import { isBootReady } from "./boot";
+
 export const EXPERIENCE_DURATION = 20;
 
 // Debug / deep-link helper: ?t=12 jumps the intro to that second.
@@ -6,8 +8,17 @@ const TIME_OFFSET =
     ? 0
     : Number(new URLSearchParams(window.location.search).get("t")) || 0;
 
+let bootReadyAt: number | null = null;
+
+export function markBootReady(clockElapsed: number) {
+  if (bootReadyAt === null) bootReadyAt = clockElapsed;
+}
+
 export function timelineTime(elapsed: number): number {
-  return elapsed + TIME_OFFSET;
+  // Freeze animation at t=0 until assets are ready (boot screen visible).
+  if (!isBootReady()) return 0;
+  if (bootReadyAt === null) bootReadyAt = elapsed;
+  return Math.max(0, elapsed - bootReadyAt) + TIME_OFFSET;
 }
 
 export function clamp01(value: number): number {

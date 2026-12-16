@@ -1,0 +1,43 @@
+import { useEffect, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useProgress } from "@react-three/drei";
+
+import { signalBootReady } from "./boot";
+import { markBootReady } from "./timeline";
+
+// Bridges Drei's loading manager to the DOM boot window + timeline freeze.
+export default function BootLoader() {
+  const { active, progress, loaded, total } = useProgress();
+  const signaled = useRef(false);
+  const settled = useRef(0);
+
+  useFrame((state) => {
+    if (signaled.current) return;
+    // Ready when loader is idle and either everything loaded or nothing to load.
+    const done = !active && (total === 0 || (loaded > 0 && loaded === total) || progress >= 100);
+    if (done) {
+      settled.current += state.clock.getDelta();
+      // small settle so first GPU compile/frame is out of the way
+      if (settled.current > 0.25) {
+        signaled.current = true;
+        markBootReady(state.clock.elapsedTime);
+        signalBootReady();
+      }
+    } else {
+      settled.current = 0;
+    }
+  });
+
+  // Fallback: if nothing ever loads through the manager, don't hang forever.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (signaled.current) return;
+      signaled.current = true;
+      // timelineTime will set bootReadyAt on first ready frame.
+      signalBootReady();
+    }, 8000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  return null;
+}
