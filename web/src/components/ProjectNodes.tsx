@@ -18,18 +18,18 @@ interface ProjectDef {
 // Frame sits near center; a synapse line connects frame -> dendrite.
 const PROJECTS: ProjectDef[] = [
   { src: "/adan_creation_art.avif", nodeIndex: 0, pick: 0, position: [-3.2, 1.9, -20.8], scale: 0.82 },
-  { src: "/adan_creation_art.avif", nodeIndex: 6, pick: 1, position: [3.3, 1.8, -21.4], scale: 0.72 },
+  { src: "/adan_creation_art.avif", nodeIndex: 6, pick: 1, position: [2.4, 1.8, -21.4], scale: 0.72 },
   { src: "/adan_creation_art.avif", nodeIndex: 12, pick: 2, position: [-3.4, -1.8, -22.0], scale: 0.74 },
-  { src: "/adan_creation_art.avif", nodeIndex: 18, pick: 3, position: [3.1, -1.9, -22.8], scale: 0.66 },
+  { src: "/adan_creation_art.avif", nodeIndex: 18, pick: 3, position: [2.2, -1.9, -22.8], scale: 0.66 },
   { src: "/adan_creation_art.avif", nodeIndex: 24, pick: 4, position: [-0.2, 2.8, -23.4], scale: 0.62 },
-  { src: "/adan_creation_art.avif", nodeIndex: 9, pick: 1, position: [0.4, -2.8, -21.0], scale: 0.64 },
+  { src: "/adan_creation_art.avif", nodeIndex: 9, pick: 1, position: [-0.1, -2.8, -21.0], scale: 0.64 },
   { src: "/adan_creation_art.avif", nodeIndex: 3, pick: 2, position: [-1.8, 0.9, -20.2], scale: 0.58 },
-  { src: "/adan_creation_art.avif", nodeIndex: 15, pick: 0, position: [1.9, 0.8, -22.4], scale: 0.56 },
+  { src: "/adan_creation_art.avif", nodeIndex: 15, pick: 0, position: [1.2, 0.8, -22.4], scale: 0.56 },
   { src: "/adan_creation_art.avif", nodeIndex: 21, pick: 3, position: [-2.2, -0.6, -23.6], scale: 0.6 },
-  { src: "/adan_creation_art.avif", nodeIndex: 27, pick: 1, position: [2.1, -0.7, -20.6], scale: 0.54 },
+  { src: "/adan_creation_art.avif", nodeIndex: 27, pick: 1, position: [1.3, -0.7, -20.6], scale: 0.54 },
   { src: "/adan_creation_art.avif", nodeIndex: 30, pick: 2, position: [-0.8, 1.5, -24.2], scale: 0.52 },
-  { src: "/adan_creation_art.avif", nodeIndex: 33, pick: 4, position: [0.9, -1.4, -24.0], scale: 0.52 },
-  { src: "/adan_creation_art.avif", nodeIndex: 11, pick: 0, position: [2.8, 2.7, -23.2], scale: 0.5 },
+  { src: "/adan_creation_art.avif", nodeIndex: 33, pick: 4, position: [0.2, -1.4, -24.0], scale: 0.52 },
+  { src: "/adan_creation_art.avif", nodeIndex: 11, pick: 0, position: [2.0, 2.7, -23.2], scale: 0.5 },
 ];
 
 const VERT = /* glsl */ `

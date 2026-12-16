@@ -90,6 +90,14 @@ function buildNodes(): NodeConfig[] {
       }
     }
   }
+
+  // bias right-side neurons slightly left; keep already-left ones in place
+  for (const n of nodes) {
+    const x = n.position[0];
+    if (x > 1.0) n.position[0] = x - 1.1;
+    else if (x > 0.0) n.position[0] = x - 0.7;
+    else if (x > -1.0) n.position[0] = x - 0.25;
+  }
   return nodes;
 }
 
