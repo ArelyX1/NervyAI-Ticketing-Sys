@@ -69,18 +69,18 @@ function buildNodes(): NodeConfig[] {
   return nodes;
 }
 
-const NODES: NodeConfig[] = buildNodes();
+export const NODES: NodeConfig[] = buildNodes();
 
 // Approximate local endpoints of HeroNeuron's anatomy (in local space).
 // Axon exits to the right; dendrites fan out to the left.
-function axonTerminal(node: NodeConfig): THREE.Vector3 {
+export function axonTerminal(node: NodeConfig): THREE.Vector3 {
   const r = 0.68;
   // matches HeroNeuron axonEnd base direction, scaled to node
   const local = new THREE.Vector3((r * 0.7 + 4.8) * node.scale, -0.9 * node.scale, 0);
   return local.add(new THREE.Vector3(...node.position));
 }
 
-function dendriteTarget(node: NodeConfig, pick: number): THREE.Vector3 {
+export function dendriteTarget(node: NodeConfig, pick: number): THREE.Vector3 {
   const r = 0.68 * node.scale;
   // spread contact points across the dendritic field (left side)
   const angle = -0.9 + (pick % 5) * 0.45;
@@ -92,6 +92,8 @@ function dendriteTarget(node: NodeConfig, pick: number): THREE.Vector3 {
   );
   return local.add(new THREE.Vector3(...node.position));
 }
+
+export type { NodeConfig };
 
 function Synapses() {
   const lineMaterial = useRef<THREE.LineBasicMaterial>(null);

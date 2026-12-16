@@ -2,53 +2,62 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 
+import { NODES, dendriteTarget } from "./NeuronCluster";
 import { smoothstep, timelineTime } from "./timeline";
 
 interface ProjectDef {
   src: string;
-  title: string;
-  // where the frame sits (world)
+  nodeIndex: number; // which neuron this project feeds into
+  pick: number; // which dendrite contact
+  // frame position (world) - kept near center/safe area
   position: [number, number, number];
-  // neuron anchor it connects to
-  anchor: [number, number, number];
   scale: number;
-  rot: [number, number, number];
 }
 
-// A few project "windows" wired into the neuron field.
-// Swap src/title entries to show real projects.
+// Project "windows" wired into neuron dendrites (inputs).
+// Frame sits near center; a synapse line connects frame -> dendrite.
 const PROJECTS: ProjectDef[] = [
   {
     src: "/adan_creation_art.avif",
-    title: "PROYECTO_01",
-    position: [-4.8, 2.2, -20.2],
-    anchor: [-2.8, 1.2, -20.8],
-    scale: 1.15,
-    rot: [-0.02, 0.18, 0.01],
+    nodeIndex: 0,
+    pick: 0,
+    position: [-3.6, 2.1, -20.8],
+    scale: 0.9,
   },
   {
     src: "/adan_creation_art.avif",
-    title: "PROYECTO_02",
-    position: [5.2, -1.4, -21.6],
-    anchor: [3.1, -0.8, -21.8],
-    scale: 0.95,
-    rot: [0.03, -0.2, -0.01],
+    nodeIndex: 6,
+    pick: 1,
+    position: [3.7, 2.0, -21.6],
+    scale: 0.78,
   },
   {
     src: "/adan_creation_art.avif",
-    title: "PROYECTO_03",
-    position: [-3.6, -2.8, -23.2],
-    anchor: [-1.6, -1.8, -23.0],
-    scale: 0.85,
-    rot: [0.04, 0.14, 0.015],
+    nodeIndex: 12,
+    pick: 2,
+    position: [-3.8, -2.0, -22.2],
+    scale: 0.82,
   },
   {
     src: "/adan_creation_art.avif",
-    title: "PROYECTO_04",
-    position: [3.8, 2.8, -24.0],
-    anchor: [1.8, 1.8, -23.5],
-    scale: 0.75,
-    rot: [-0.03, -0.16, -0.01],
+    nodeIndex: 18,
+    pick: 3,
+    position: [3.5, -2.1, -23.0],
+    scale: 0.72,
+  },
+  {
+    src: "/adan_creation_art.avif",
+    nodeIndex: 24,
+    pick: 4,
+    position: [0.0, 2.9, -23.8],
+    scale: 0.68,
+  },
+  {
+    src: "/adan_creation_art.avif",
+    nodeIndex: 9,
+    pick: 1,
+    position: [0.2, -2.9, -21.2],
+    scale: 0.7,
   },
 ];
 
@@ -80,7 +89,6 @@ const FRAG = /* glsl */ `
     vec2 d = uv - 0.5;
     float vig = 1.0 - dot(d, d) * 0.55;
     vec3 color = toned * scan * vig;
-    // slight green bleed
     color.g *= 1.06;
     gl_FragColor = vec4(color, uOpacity);
   }
@@ -92,6 +100,7 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const lineMat = useRef<THREE.LineBasicMaterial>(null);
   const borderMat = useRef<THREE.LineBasicMaterial>(null);
+  const dotMat = useRef<THREE.MeshBasicMaterial>(null);
 
   useEffect(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -109,34 +118,45 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
     [texture]
   );
 
-  const { lineGeom, borderGeom } = useMemo(() => {
-    // connection line: neuron anchor -> frame edge
-    const a = new THREE.Vector3(...def.anchor);
-    const b = new THREE.Vector3(def.position[0], def.position[1], def.position[2]);
-    // stop at frame edge
-    const dir = b.clone().sub(a);
-    const end = a.clone().add(dir.multiplyScalar(0.82));
-    const mid = a.clone().lerp(end, 0.5);
-    mid.y += 0.25;
-    mid.z += 0.12;
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, end);
-    const pts = curve.getPoints(16);
+  const { lineGeom, borderGeom, anchor, frameEdge } = useMemo(() => {
+    const node = NODES[def.nodeIndex % NODES.length];
+    // Connect INTO the dendrite field (input side of neuron).
+    const anchor = dendriteTarget(node, def.pick);
+
+    // Frame center and its edge point facing the neuron.
+    const center = new THREE.Vector3(...def.position);
+    const toAnchor = anchor.clone().sub(center);
+    const dist = toAnchor.length() || 1;
+    const dir = toAnchor.clone().multiplyScalar(1 / dist);
+
+    // Edge of the frame (so the line plugs into the frame, not its center).
+    const hw = 0.8 * def.scale;
+    const hh = 0.5 * def.scale;
+    const tEdge = 1 / Math.max(Math.abs(dir.x) / hw, Math.abs(dir.y) / hh, 0.001);
+    const frameEdge = center.clone().add(dir.clone().multiplyScalar(Math.min(tEdge, dist * 0.45)));
+
+    // Curve from frame edge -> dendrite anchor (reads like an input fiber).
+    const mid = frameEdge.clone().lerp(anchor, 0.5);
+    mid.y += (index % 2 === 0 ? 1 : -1) * 0.25;
+    mid.z += 0.18;
+    const curve = new THREE.QuadraticBezierCurve3(frameEdge, mid, anchor);
+    const pts = curve.getPoints(20);
     const lineGeom = new THREE.BufferGeometry().setFromPoints(pts);
 
-    // frame border (slightly larger than image plane)
+    // Frame border.
     const w = 1.6 * def.scale;
     const h = 1.0 * def.scale;
     const z = 0.01;
     const borderPts = [
-      new THREE.Vector3(-w / 2 - 0.06, -h / 2 - 0.18, z),
-      new THREE.Vector3(w / 2 + 0.06, -h / 2 - 0.18, z),
+      new THREE.Vector3(-w / 2 - 0.06, -h / 2 - 0.2, z),
+      new THREE.Vector3(w / 2 + 0.06, -h / 2 - 0.2, z),
       new THREE.Vector3(w / 2 + 0.06, h / 2 + 0.06, z),
       new THREE.Vector3(-w / 2 - 0.06, h / 2 + 0.06, z),
-      new THREE.Vector3(-w / 2 - 0.06, -h / 2 - 0.18, z),
+      new THREE.Vector3(-w / 2 - 0.06, -h / 2 - 0.2, z),
     ];
     const borderGeom = new THREE.BufferGeometry().setFromPoints(borderPts);
-    return { lineGeom, borderGeom };
-  }, [def]);
+    return { lineGeom, borderGeom, anchor, frameEdge };
+  }, [def, index]);
 
   useEffect(() => {
     return () => {
@@ -159,8 +179,9 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
       material.current.uniforms.uTime.value = t;
       material.current.uniforms.uOpacity.value = reveal * 0.92;
     }
-    if (lineMat.current) lineMat.current.opacity = reveal * 0.55;
+    if (lineMat.current) lineMat.current.opacity = reveal * 0.6;
     if (borderMat.current) borderMat.current.opacity = reveal * 0.85;
+    if (dotMat.current) dotMat.current.opacity = reveal * 0.9;
   });
 
   const w = 1.6 * def.scale;
@@ -168,7 +189,7 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
 
   return (
     <group>
-      {/* synapse/connection to neuron */}
+      {/* input fiber: project frame -> neuron dendrite */}
       <line>
         <primitive attach="geometry" object={lineGeom} />
         <lineBasicMaterial
@@ -180,7 +201,13 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
         />
       </line>
 
-      <group ref={group} position={def.position} rotation={def.rot}>
+      {/* synapse dot where it plugs into the dendrite */}
+      <mesh position={anchor}>
+        <circleGeometry args={[0.055, 10]} />
+        <meshBasicMaterial ref={dotMat} color="#2f4a37" transparent opacity={0} />
+      </mesh>
+
+      <group ref={group} position={[def.position[0], def.position[1], def.position[2]]}>
         {/* window frame border */}
         <line>
           <primitive attach="geometry" object={borderGeom} />
@@ -209,14 +236,12 @@ function ProjectFrame({ def, index }: { def: ProjectDef; index: number }) {
             depthWrite={false}
           />
         </mesh>
-        {/* small terminal dot at anchor end */}
+        {/* small connector nub on frame edge */}
+        <mesh position={[frameEdge.x - def.position[0], frameEdge.y - def.position[1], 0.01]}>
+          <circleGeometry args={[0.035, 8]} />
+          <meshBasicMaterial color="#3f5a45" transparent opacity={0.8} />
+        </mesh>
       </group>
-
-      {/* anchor dot on neuron side */}
-      <mesh position={def.anchor}>
-        <circleGeometry args={[0.05, 10]} />
-        <meshBasicMaterial color="#3f5a45" transparent opacity={0.8} />
-      </mesh>
     </group>
   );
 }
@@ -225,7 +250,7 @@ export default function ProjectNodes() {
   return (
     <group>
       {PROJECTS.map((def, i) => (
-        <ProjectFrame key={def.title + i} def={def} index={i} />
+        <ProjectFrame key={`${def.nodeIndex}-${i}`} def={def} index={i} />
       ))}
     </group>
   );
