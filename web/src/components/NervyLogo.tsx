@@ -26,7 +26,7 @@ export interface NervyLogoProps {
 export default function NervyLogo({
   shortSrc = "/logo/nervyai-logo-corto.jpeg",
   fullSrc = "/logo/nervyai-logo.jpeg",
-  transitionSrc = "/logo/logo-animation.MOV",
+  transitionSrc = "/logo/logo-animation.mp4",
   delayMs = 800,
   className = "",
   alt = "NervyAI",
@@ -144,29 +144,60 @@ export default function NervyLogo({
     if (phase === "full") drawImagePhase("full");
   }, [ready, phase]);
 
-  // Start transition after delay
+  // Start transition after boot completes (so it doesn't play while hidden).
   useEffect(() => {
     if (!ready || startedRef.current) return;
-    startedRef.current = true;
-    const t = window.setTimeout(() => {
-      const video = videoRef.current;
-      if (!video) {
-        setPhase("full");
-        return;
-      }
-      setPhase("transition");
-      const play = async () => {
-        try {
-          video.currentTime = 0;
-          await video.play();
-        } catch {
-          // autoplay blocked or format issue: fall back to final logo
+
+    const start = () => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      window.setTimeout(() => {
+        const video = videoRef.current;
+        if (!video) {
           setPhase("full");
+          return;
         }
-      };
-      play();
-    }, delayMs);
-    return () => window.clearTimeout(t);
+        const play = async () => {
+          try {
+            // make sure browser has a frame to render
+            if (video.readyState < 2) {
+              await new Promise<void>((resolve, reject) => {
+                const onReady = () => { cleanup(); resolve(); };
+                const onErr = () => { cleanup(); reject(new Error("video load error")); };
+                const cleanup = () => {
+                  video.removeEventListener("loadeddata", onReady);
+                  video.removeEventListener("error", onErr);
+                };
+                video.addEventListener("loadeddata", onReady, { once: true });
+                video.addEventListener("error", onErr, { once: true });
+                video.load();
+              });
+            }
+            setPhase("transition");
+            video.currentTime = 0;
+            await video.play();
+          } catch {
+            // autoplay/codec issue: fall back to final logo
+            setPhase("full");
+          }
+        };
+        void play();
+      }, delayMs);
+    };
+
+    const stage = document.querySelector(".stage");
+    if (stage?.classList.contains("booted")) {
+      start();
+      return;
+    }
+
+    // Prefer when boot window is gone; fallback to boot-complete.
+    window.addEventListener("nervy:boot-window-removed", start, { once: true });
+    window.addEventListener("nervy:boot-complete", start, { once: true });
+    return () => {
+      window.removeEventListener("nervy:boot-window-removed", start);
+      window.removeEventListener("nervy:boot-complete", start);
+    };
   }, [ready, delayMs]);
 
   // Render video frames to canvas while transitioning
@@ -244,7 +275,8 @@ export default function NervyLogo({
         muted
         playsInline
         preload="auto"
-        style={{ display: "none" }}
+        onError={() => setPhase("full")}
+        style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
       />
     </div>
   );

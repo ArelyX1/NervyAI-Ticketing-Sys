@@ -56,7 +56,7 @@ import NervyLogo from "../components/NervyLogo";
 				<div class="win pop neural-logo-win" style="left:1%;top:4%;width:min(20vw, 34vh);aspect-ratio:1/1;animation-delay:0.2s;">
 					<div class="window-titlebar"><span class="window-title">neural_field.exe</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
 					<div class="win-content logo-slot">
-						<NervyLogo client:load delayMs={900} />
+						<NervyLogo client:load delayMs={900} transitionSrc="/logo/logo-animation.mp4" />
 					</div>
 				</div>
 				<div class="win pop" style="left:62%;top:2%;width:14vw;height:10vh;animation-delay:7.6s;">
@@ -228,6 +228,7 @@ Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
 				overlay?.remove();
 				stage?.classList.remove('booting');
 				stage?.classList.add('booted');
+				window.dispatchEvent(new CustomEvent('nervy:boot-window-removed'));
 			};
 
 			const onBootFadeDone = (e: Event) => {
